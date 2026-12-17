@@ -136,7 +136,7 @@
 
     <!-- Main Content -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Bar (Add Record aligned on same line as Logo & Title) -->
+      <!-- Top Bar -->
       <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sticky top-0 z-20">
         <div class="flex items-center gap-3 min-w-0">
           <img src="PECC-Logo-Long.png" alt="Precepts Electro-Tech Construction Corp." class="hidden md:block h-7 object-contain flex-shrink-0 border-r border-slate-200 pr-3" onerror="this.style.display='none'" />
@@ -200,7 +200,7 @@
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <i class="fa-solid fa-clock text-rose-500"></i> Urgent & Upcoming Material Requests
                 </h3>
-                <p class="text-[11px] text-slate-500">Overdue or due within 7 days (excluding Delivered/Cancelled)</p>
+                <p class="text-[11px] text-slate-500">Overdue or due within 7 days (excluding Delivered/Cancelled/Void)</p>
               </div>
               <button onclick="switchTab('material')" class="text-xs font-semibold text-amber-600 hover:text-amber-700">
                 View All Material Req. & Approval <i class="fa-solid fa-arrow-right ml-1"></i>
@@ -231,7 +231,7 @@
           <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center gap-3">
             <div class="relative flex-1 min-w-[200px]">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input id="searchInput" type="text" placeholder="Search ref #, description, party, approver, remarks..." class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
+              <input id="searchInput" type="text" placeholder="Search ref #, description, party, link, remarks..." class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500" />
             </div>
 
             <select id="filterPackage" class="px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40">
@@ -308,16 +308,25 @@
 
         <div id="dynamicFormFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
-        <!-- File Attachment Picker (Hidden for Material Req. & Approval) -->
-        <div id="formFileSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <label id="formFileLabel" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-paperclip text-amber-600"></i> Attach PDF File(s)
+        <!-- Link & File Attachment Section (for RFA, RFMA, RFI, Transmittals) -->
+        <div id="formFileSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-link text-sky-600"></i> Reference / Document Link (Optional)
             </label>
-            <span id="formFileHint" class="text-[10px] text-slate-500">PDF files (.pdf)</span>
+            <input id="formLinkInput" type="url" placeholder="https://drive.google.com/... or https://basecamp.com/..." class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
           </div>
-          <input id="formFileInput" type="file" multiple class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer" />
-          <div id="formStagedFiles" class="space-y-1.5 pt-1"></div>
+
+          <div class="pt-1 border-t border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label id="formFileLabel" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-paperclip text-amber-600"></i> Attach PDF File(s)
+              </label>
+              <span id="formFileHint" class="text-[10px] text-slate-500">PDF files (.pdf)</span>
+            </div>
+            <input id="formFileInput" type="file" multiple class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer" />
+            <div id="formStagedFiles" class="space-y-1.5 pt-1"></div>
+          </div>
         </div>
       </form>
       <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
@@ -329,7 +338,7 @@
     </div>
   </div>
 
-  <!-- View Record & Attachment Viewer Modal -->
+  <!-- View Record, Link & Attachment Viewer Modal -->
   <div id="viewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
@@ -345,10 +354,27 @@
       <div class="flex-1 overflow-y-auto scrollbar-thin p-5 space-y-5 text-xs">
         <div id="viewMetaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
 
+        <!-- Link Section -->
+        <div id="viewLinkBox" class="rounded-xl border border-slate-200 bg-sky-50/50 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-link text-sky-600"></i> Attached Link
+            </span>
+            <a id="viewOpenLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700 text-[11px]">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Link
+            </a>
+          </div>
+          <div class="flex gap-2">
+            <input id="viewLinkInput" type="url" placeholder="https://..." class="flex-1 px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+            <button onclick="saveViewLink()" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 text-[11px]">Save Link</button>
+          </div>
+        </div>
+
+        <!-- Files Section -->
         <div class="space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="font-bold text-slate-800 flex items-center gap-1.5">
-              <i class="fa-solid fa-paperclip text-sky-600"></i> Attached Files
+              <i class="fa-solid fa-paperclip text-amber-600"></i> Attached Files
             </h4>
             <label id="viewAddFileBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 cursor-pointer transition">
               <i class="fa-solid fa-plus"></i> <span id="viewAddFileLabel">Add PDF</span>
@@ -419,7 +445,7 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"></div>
 
   <script>
-    const STORAGE_KEY = 'northstar_pecc_submittals_v6';
+    const STORAGE_KEY = 'northstar_pecc_submittals_v7';
     const API_URL_KEY = 'northstar_pecc_api_url';
     const PASSCODE_KEY = 'northstar_pecc_passcode';
     const TITLE_KEY = 'northstar_pecc_project_title';
@@ -445,7 +471,7 @@
         accept: '.pdf,application/pdf',
         fileLabel: 'Attach PDF File(s)',
         fileHint: 'PDF files only (.pdf)',
-        statuses: ['Pending', 'Under Review', 'Approved', 'Approved w/ Comments', 'Revise & Resubmit', 'Rejected'],
+        statuses: ['Pending', 'Under Review', 'Approved', 'Approved w/ Comments', 'Revise & Resubmit', 'Rejected', 'Void'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
           { key: 'revisionCount', label: 'Revisions Made (0=orig, 1=A, 2=B...)', type: 'number', min: 0, required: true },
@@ -466,7 +492,7 @@
         accept: '.pdf,application/pdf',
         fileLabel: 'Attach PDF File(s)',
         fileHint: 'PDF files only (.pdf)',
-        statuses: ['Pending', 'Under Review', 'Approved', 'Approved w/ Comments', 'Revise & Resubmit', 'Rejected'],
+        statuses: ['Pending', 'Under Review', 'Approved', 'Approved w/ Comments', 'Revise & Resubmit', 'Rejected', 'Void'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
           { key: 'revisionCount', label: 'Revisions Made (0=orig, 1=A, 2=B...)', type: 'number', min: 0, required: true },
@@ -488,7 +514,7 @@
         accept: '.pdf,application/pdf',
         fileLabel: 'Attach PDF File(s)',
         fileHint: 'PDF files only (.pdf)',
-        statuses: ['Open', 'Under Review', 'Answered', 'Closed'],
+        statuses: ['Open', 'Under Review', 'Answered', 'Closed', 'Void'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
           { key: 'priority', label: 'Priority', type: 'select', options: ['Low', 'Normal', 'High', 'Urgent'], required: true },
@@ -506,7 +532,7 @@
         icon: 'fa-truck-ramp-box',
         color: 'rose',
         supportsFiles: false,
-        statuses: ['Requested', 'Under Review', 'Approved', 'Approved w/ Comments', 'For PO', 'Ordered', 'In Transit', 'Delivered', 'Rejected', 'Cancelled'],
+        statuses: ['Requested', 'Under Review', 'Approved', 'Approved w/ Comments', 'For PO', 'Ordered', 'In Transit', 'Delivered', 'Rejected', 'Cancelled', 'Void'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
           { key: 'qty', label: 'Quantity & Unit (e.g., 120 bags)', type: 'text', required: true },
@@ -528,7 +554,7 @@
         accept: '.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,application/pdf,image/*',
         fileLabel: 'Attach Document or Picture (Optional)',
         fileHint: 'Optional • PDF, Office docs, or images',
-        statuses: ['Sent', 'Acknowledged', 'For Action', 'Closed'],
+        statuses: ['Sent', 'Acknowledged', 'For Action', 'Closed', 'Void'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
           { key: 'dateSent', label: 'Date Sent', type: 'date', required: true },
@@ -608,23 +634,23 @@
       };
       return {
         rfa: [
-          { id: 'rfa-1', pkg: 'CP09', discipline: 'Structural', seqNo: 85, revisionCount: 1, title: 'Warehouse Mezzanine Steel Framing Shop Drawings', party: 'Structural Consultant', dateSubmitted: fmtOffset(-14), dateReturned: fmtOffset(-7), status: 'Approved w/ Comments', remarks: 'Rev A incorporates bolt spacing comment' },
-          { id: 'rfa-2', pkg: 'CP09A', discipline: 'Architectural', seqNo: 12, revisionCount: 2, title: 'Epoxy Flooring Layout & Cove Base Details', party: 'Client Architect', dateSubmitted: fmtOffset(-10), dateReturned: '', status: 'Under Review', remarks: 'Production area food-grade spec' }
+          { id: 'rfa-1', pkg: 'CP09', discipline: 'Structural', seqNo: 85, revisionCount: 1, title: 'Warehouse Mezzanine Steel Framing Shop Drawings', party: 'Structural Consultant', dateSubmitted: fmtOffset(-14), dateReturned: fmtOffset(-7), status: 'Approved w/ Comments', link: '', remarks: 'Rev A incorporates bolt spacing comment' },
+          { id: 'rfa-2', pkg: 'CP09A', discipline: 'Architectural', seqNo: 12, revisionCount: 2, title: 'Epoxy Flooring Layout & Cove Base Details', party: 'Client Architect', dateSubmitted: fmtOffset(-10), dateReturned: '', status: 'Under Review', link: '', remarks: 'Production area food-grade spec' }
         ],
         rfma: [
-          { id: 'rfma-1', pkg: 'CP09A', discipline: 'Fire Pro', seqNo: 9, revisionCount: 0, title: 'ESFR Upright Sprinkler Heads K-25.2 Submittal', supplier: 'TYCO / Local Dist.', party: 'Fire Pro Consultant', dateSubmitted: fmtOffset(-5), dateReturned: '', status: 'Under Review', remarks: 'UL/FM listed data sheets attached' },
-          { id: 'rfma-2', pkg: 'CP02', discipline: 'Structural', seqNo: 11, revisionCount: 1, title: '16mm Ø Grade 60 Deformed Rebar Mill Cert Submittal', supplier: 'SteelAsia', party: 'Client QA/QC', dateSubmitted: fmtOffset(-12), dateReturned: fmtOffset(-6), status: 'Approved', remarks: 'Approved for CP02 foundations' }
+          { id: 'rfma-1', pkg: 'CP09A', discipline: 'Fire Pro', seqNo: 9, revisionCount: 0, title: 'ESFR Upright Sprinkler Heads K-25.2 Submittal', supplier: 'TYCO / Local Dist.', party: 'Fire Pro Consultant', dateSubmitted: fmtOffset(-5), dateReturned: '', status: 'Under Review', link: '', remarks: 'UL/FM listed data sheets attached' },
+          { id: 'rfma-2', pkg: 'CP02', discipline: 'Structural', seqNo: 11, revisionCount: 1, title: '16mm Ø Grade 60 Deformed Rebar Mill Cert Submittal', supplier: 'SteelAsia', party: 'Client QA/QC', dateSubmitted: fmtOffset(-12), dateReturned: fmtOffset(-6), status: 'Approved', link: '', remarks: 'Approved for CP02 foundations' }
         ],
         rfi: [
-          { id: 'rfi-1', pkg: 'CP09A', discipline: 'Structural', seqNo: 14, priority: 'High', subject: 'Clarification on slab-on-grade dowel spacing at Grid Line D', party: 'Structural Consultant', dateRaised: fmtOffset(-6), dateAnswered: '', status: 'Open', remarks: 'Impacting pour schedule' },
-          { id: 'rfi-2', pkg: 'CP02', discipline: 'Electrical', seqNo: 15, priority: 'Normal', subject: 'Exact mounting height for dock leveler control panels', party: 'MEP Consultant', dateRaised: fmtOffset(-9), dateAnswered: fmtOffset(-3), status: 'Answered', remarks: 'Confirmed 1.4m AFF' }
+          { id: 'rfi-1', pkg: 'CP09A', discipline: 'Structural', seqNo: 14, priority: 'High', subject: 'Clarification on slab-on-grade dowel spacing at Grid Line D', party: 'Structural Consultant', dateRaised: fmtOffset(-6), dateAnswered: '', status: 'Open', link: '', remarks: 'Impacting pour schedule' },
+          { id: 'rfi-2', pkg: 'CP02', discipline: 'Electrical', seqNo: 15, priority: 'Normal', subject: 'Exact mounting height for dock leveler control panels', party: 'MEP Consultant', dateRaised: fmtOffset(-9), dateAnswered: fmtOffset(-3), status: 'Answered', link: '', remarks: 'Confirmed 1.4m AFF' }
         ],
         material: [
           { id: 'mat-1', pkg: 'CP02', discipline: 'Structural', seqNo: 8, qty: '240 pcs', item: '16mm Ø x 6m Deformed Rebars Grade 60', supplier: 'SteelAsia', party: 'Client PM / QA/QC', approverName: 'Engr. Jovito Cabrera Jr.', approvedLocked: true, dateRequested: fmtOffset(-7), dateNeeded: fmtOffset(3), status: 'For PO', remarks: 'Mill test certificates attached' },
           { id: 'mat-2', pkg: 'CP01', discipline: 'Civil', seqNo: 10, qty: '150 bags', item: 'Portland Cement Type I (40kg)', supplier: 'Holcim', party: 'PECC Site Management', approverName: '', approvedLocked: false, dateRequested: fmtOffset(-8), dateNeeded: fmtOffset(-1), status: 'Requested', remarks: 'Overdue — urgent site pour' }
         ],
         transmittal: [
-          { id: 'tr-1', pkg: 'CP09', discipline: 'Structural', seqNo: 21, dateSent: fmtOffset(-8), party: 'Monde Nissin Project Management', signed: 'Yes', purpose: 'For Approval', subject: 'PECC-MPI-Northstar-CP09-RFA-STR-085A Mezzanine Framing', status: 'Acknowledged', remarks: 'Uploaded to Basecamp 7.14 Engineering' }
+          { id: 'tr-1', pkg: 'CP09', discipline: 'Structural', seqNo: 21, dateSent: fmtOffset(-8), party: 'Monde Nissin Project Management', signed: 'Yes', purpose: 'For Approval', subject: 'PECC-MPI-Northstar-CP09-RFA-STR-085A Mezzanine Framing', status: 'Acknowledged', link: '', remarks: 'Uploaded to Basecamp 7.14 Engineering' }
         ]
       };
     }
@@ -734,6 +760,12 @@
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
+    function safeUrl(url) {
+      const trimmed = String(url || '').trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return `https://${trimmed}`;
+    }
     function formatBytes(bytes) {
       if (!bytes) return '0 B';
       const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
@@ -743,7 +775,8 @@
     function statusBadge(status) {
       const s = (status || '').toLowerCase();
       let cls = 'bg-slate-100 text-slate-700';
-      if (['approved', 'delivered', 'closed', 'answered', 'acknowledged'].includes(s)) cls = 'bg-emerald-100 text-emerald-800';
+      if (s === 'void') cls = 'bg-slate-200 text-slate-500 line-through';
+      else if (['approved', 'delivered', 'closed', 'answered', 'acknowledged'].includes(s)) cls = 'bg-emerald-100 text-emerald-800';
       else if (['approved w/ comments', 'ordered', 'in transit', 'sent'].includes(s)) cls = 'bg-sky-100 text-sky-800';
       else if (['under review', 'for po', 'for action'].includes(s)) cls = 'bg-amber-100 text-amber-800';
       else if (['pending', 'open', 'requested'].includes(s)) cls = 'bg-indigo-100 text-indigo-800';
@@ -756,7 +789,7 @@
       return `<span class="badge bg-slate-100 text-slate-700 border border-slate-200">${escapeHtml(code ? `${code} - ${disc}` : (disc || '—'))}</span>`;
     }
     function getDueBadge(dateStr, status) {
-      if (!dateStr || ['Delivered', 'Cancelled'].includes(status)) return '';
+      if (!dateStr || ['Delivered', 'Cancelled', 'Void'].includes(status)) return '';
       const today = new Date(); today.setHours(0,0,0,0);
       const diff = Math.round((new Date(dateStr + 'T00:00:00') - today) / 86400000);
       if (diff < 0) return `<span class="badge bg-rose-100 text-rose-700 ml-1">${Math.abs(diff)}d overdue</span>`;
@@ -787,8 +820,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
         btn.className = isActive
-          ? 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition bg-amber-500/15 text-amber-300 border border-amber-500/30'
-          : 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent';
+          ? 'nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition bg-amber-500/15 text-amber-300 border border-amber-500/30'
+          : 'nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent';
       });
       const titleEl = document.getElementById('pageTitle');
       if (tab === 'dashboard') {
@@ -826,7 +859,7 @@
       const approvedCount = all.filter(r => ['Approved', 'Approved w/ Comments', 'Delivered', 'Closed', 'Answered', 'Acknowledged'].includes(r.status)).length;
       const today = new Date(); today.setHours(0,0,0,0);
       const urgentMRs = (state.data.material || []).filter(r => {
-        if (!r.dateNeeded || ['Delivered', 'Cancelled'].includes(r.status)) return false;
+        if (!r.dateNeeded || ['Delivered', 'Cancelled', 'Void'].includes(r.status)) return false;
         return Math.round((new Date(r.dateNeeded + 'T00:00:00') - today) / 86400000) <= 7;
       }).sort((a,b) => a.dateNeeded.localeCompare(b.dateNeeded));
 
@@ -936,15 +969,18 @@
         const isLocked = mod === 'material' && !!r.approvedLocked;
         const showViewBtn = mod !== 'material';
         const showPdfBtn = ['rfa', 'rfma', 'rfi'].includes(mod);
+        const linkHref = MODULE_CONFIG[mod].supportsFiles ? safeUrl(r.link) : '';
 
-        const viewBtn = showViewBtn ? `<button onclick="openViewModal('${mod}', '${r.id}')" class="px-2 py-1 rounded bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 font-semibold text-[10px]" title="View details & files"><i class="fa-solid fa-eye mr-0.5"></i> View</button>` : '';
+        const viewBtn = showViewBtn ? `<button onclick="openViewModal('${mod}', '${r.id}')" class="px-2 py-1 rounded bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 font-semibold text-[10px]" title="View details, link & files"><i class="fa-solid fa-eye mr-0.5"></i> View</button>` : '';
         const pdfQuickBtn = showPdfBtn ? `<button onclick="openViewModal('${mod}', '${r.id}', true)" class="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold text-[10px]" title="View / Add PDF"><i class="fa-solid fa-file-pdf mr-0.5"></i> PDF</button>` : '';
+        const linkQuickBtn = linkHref ? `<a href="${escapeHtml(linkHref)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 font-semibold text-[10px]" title="Open attached link"><i class="fa-solid fa-link"></i></a>` : '';
 
         const actions = isLocked
           ? `<div class="flex items-center gap-1 whitespace-nowrap"><span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-lock text-[9px]"></i> Locked</span></div>`
           : `<div class="flex items-center gap-1 whitespace-nowrap">
               ${viewBtn}
               ${pdfQuickBtn}
+              ${linkQuickBtn}
               ${(mod === 'rfa' || mod === 'rfma') ? `<button onclick="incrementRev('${mod}', '${r.id}')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 font-semibold text-[10px]" title="Add next revision letter">+Rev</button>` : ''}
               ${mod === 'material' ? `<button onclick="openApproveModal('${r.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-[10px]" title="Approve & Lock"><i class="fa-solid fa-check mr-0.5"></i> Approve</button>` : ''}
               <button onclick="openEditModal('${mod}', '${r.id}')" class="p-1.5 rounded hover:bg-slate-100 text-slate-500 hover:text-slate-900" title="Edit"><i class="fa-solid fa-pen"></i></button>
@@ -952,7 +988,7 @@
             </div>`;
 
         if (mod === 'rfa' || mod === 'rfma') {
-          return `<tr class="hover:bg-slate-50">
+          return `<tr class="hover:bg-slate-50 ${r.status === 'Void' ? 'opacity-60' : ''}">
             <td class="px-4 py-3 font-mono text-[11px] font-bold text-slate-900 whitespace-nowrap">${escapeHtml(refNo)}</td>
             <td class="px-4 py-3">${pkgBadge(r.pkg)}</td>
             <td class="px-4 py-3">${discBadge(r.discipline)}</td>
@@ -965,7 +1001,7 @@
           </tr>`;
         }
         if (mod === 'rfi') {
-          return `<tr class="hover:bg-slate-50">
+          return `<tr class="hover:bg-slate-50 ${r.status === 'Void' ? 'opacity-60' : ''}">
             <td class="px-4 py-3 font-mono text-[11px] font-bold text-slate-900 whitespace-nowrap">${escapeHtml(refNo)}</td>
             <td class="px-4 py-3">${pkgBadge(r.pkg)}</td>
             <td class="px-4 py-3">${discBadge(r.discipline)}</td>
@@ -984,7 +1020,7 @@
                </select>`
             : statusBadge(r.status);
 
-          return `<tr class="hover:bg-slate-50 ${isLocked ? 'bg-emerald-50/20' : ''}">
+          return `<tr class="hover:bg-slate-50 ${r.status === 'Void' ? 'opacity-60' : ''} ${isLocked ? 'bg-emerald-50/20' : ''}">
             <td class="px-4 py-3 font-mono text-[11px] font-bold text-slate-900 whitespace-nowrap">${escapeHtml(refNo)}</td>
             <td class="px-4 py-3">${pkgBadge(r.pkg)}</td>
             <td class="px-4 py-3">${discBadge(r.discipline)}</td>
@@ -1000,7 +1036,7 @@
           </tr>`;
         }
         if (mod === 'transmittal') {
-          return `<tr class="hover:bg-slate-50">
+          return `<tr class="hover:bg-slate-50 ${r.status === 'Void' ? 'opacity-60' : ''}">
             <td class="px-4 py-3 font-mono text-[11px] font-bold text-slate-900 whitespace-nowrap">${escapeHtml(refNo)}</td>
             <td class="px-4 py-3">${pkgBadge(r.pkg)}</td>
             <td class="px-4 py-3">${discBadge(r.discipline)}</td>
@@ -1015,7 +1051,7 @@
       }).join('');
     }
 
-    // View Record & Attachment Viewer
+    // View Record, Link & Attachment Viewer
     async function openViewModal(mod, id, promptFilePicker = false) {
       const rec = (state.data[mod] || []).find(r => r.id === id);
       if (!rec) return;
@@ -1045,6 +1081,23 @@
         <div><span class="text-[10px] font-semibold uppercase text-slate-400 block">${escapeHtml(k)}</span><span class="font-medium text-slate-800">${escapeHtml(v)}</span></div>
       `).join('');
 
+      const linkBox = document.getElementById('viewLinkBox');
+      const linkInput = document.getElementById('viewLinkInput');
+      const openBtn = document.getElementById('viewOpenLinkBtn');
+      if (cfg.supportsFiles) {
+        linkBox.classList.remove('hidden');
+        linkInput.value = rec.link || '';
+        const href = safeUrl(rec.link);
+        if (href) {
+          openBtn.href = href;
+          openBtn.classList.remove('hidden');
+        } else {
+          openBtn.classList.add('hidden');
+        }
+      } else {
+        linkBox.classList.add('hidden');
+      }
+
       const fileInput = document.getElementById('viewFileInput');
       fileInput.accept = cfg.accept || '';
       document.getElementById('viewAddFileLabel').textContent = mod === 'transmittal' ? 'Add Doc / Picture' : 'Add PDF';
@@ -1053,6 +1106,22 @@
       await refreshViewFilesList();
       document.getElementById('viewModal').classList.remove('hidden');
       if (promptFilePicker) fileInput.click();
+    }
+
+    function saveViewLink() {
+      const mod = state.viewingMod;
+      const id = state.viewingId;
+      const rec = (state.data[mod] || []).find(r => r.id === id);
+      if (!rec) return;
+      rec.link = document.getElementById('viewLinkInput').value.trim();
+      saveData();
+      pushRecordToSheet(mod, rec);
+      const openBtn = document.getElementById('viewOpenLinkBtn');
+      const href = safeUrl(rec.link);
+      if (href) { openBtn.href = href; openBtn.classList.remove('hidden'); }
+      else { openBtn.classList.add('hidden'); }
+      renderModuleTable(mod);
+      showToast(rec.link ? 'Link saved' : 'Link cleared');
     }
 
     async function refreshViewFilesList() {
@@ -1193,7 +1262,7 @@
       updateRefPreview();
     }
 
-    function configureFileInputForModule(mod) {
+    function configureFileInputForModule(mod, existingLink = '') {
       const cfg = MODULE_CONFIG[mod];
       const section = document.getElementById('formFileSection');
       if (!cfg.supportsFiles) {
@@ -1201,6 +1270,7 @@
         return;
       }
       section.classList.remove('hidden');
+      document.getElementById('formLinkInput').value = existingLink || '';
       document.getElementById('formFileLabel').innerHTML = `<i class="fa-solid fa-paperclip text-amber-600"></i> ${escapeHtml(cfg.fileLabel)}`;
       document.getElementById('formFileHint').textContent = cfg.fileHint;
       document.getElementById('formFileInput').accept = cfg.accept;
@@ -1239,7 +1309,7 @@
       document.getElementById('recordModalTitle').textContent = 'Add New Record';
       setupFormSelectors(defaultMod, 'CP09', 'Structural', false);
       renderDynamicFields(defaultMod, { seqNo: getNextSeqNo(defaultMod, 'CP09', 'Structural'), revisionCount: 0 });
-      configureFileInputForModule(defaultMod);
+      configureFileInputForModule(defaultMod, '');
       updateRefPreview();
       document.getElementById('recordModal').classList.remove('hidden');
     }
@@ -1250,7 +1320,7 @@
       document.getElementById('recordModalTitle').textContent = `Edit ${MODULE_CONFIG[mod].label}`;
       setupFormSelectors(mod, rec.pkg, rec.discipline, true);
       renderDynamicFields(mod, rec);
-      configureFileInputForModule(mod);
+      configureFileInputForModule(mod, rec.link || '');
       updateRefPreview();
       document.getElementById('recordModal').classList.remove('hidden');
     }
@@ -1289,7 +1359,7 @@
     document.getElementById('formModule').addEventListener('change', (e) => {
       state.editingModule = e.target.value; state.stagedFiles = [];
       renderDynamicFields(e.target.value, { seqNo: getNextSeqNo(e.target.value, document.getElementById('formPackage').value, document.getElementById('formDiscipline').value), revisionCount: 0 });
-      configureFileInputForModule(e.target.value);
+      configureFileInputForModule(e.target.value, '');
       updateRefPreview();
     });
     document.getElementById('formPackage').addEventListener('change', applyAutoSeqIfNew);
@@ -1305,7 +1375,12 @@
       MODULE_CONFIG[mod].fields.forEach(f => {
         record[f.key] = f.type === 'number' ? parseInt(fd.get(f.key) || '0', 10) : (fd.get(f.key) || '').trim();
       });
-      if (mod === 'material') { record.approvedLocked = false; record.approverName = ''; }
+      if (mod === 'material') {
+        record.approvedLocked = false;
+        record.approverName = '';
+      } else {
+        record.link = document.getElementById('formLinkInput').value.trim();
+      }
       record.refNo = buildRefNo(mod, pkg, discipline, record.seqNo, record.revisionCount);
 
       if (MODULE_CONFIG[mod].supportsFiles) {
