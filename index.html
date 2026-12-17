@@ -85,35 +85,35 @@
       </div>
 
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto scrollbar-thin">
-        <button data-tab="dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          <span class="flex items-center gap-2.5"><i class="fa-solid fa-chart-pie w-4 text-center"></i> Dashboard</span>
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <span class="flex items-center gap-2.5 min-w-0 text-left"><i class="fa-solid fa-chart-pie w-4 text-center flex-shrink-0"></i> <span class="truncate">Dashboard</span></span>
         </button>
 
-        <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Submittals & Logs</div>
+        <div class="pt-3 pb-1 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 text-left">Submittals &amp; Logs</div>
 
-        <button data-tab="rfa" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-          <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-signature w-4 text-center"></i> Request for Approval</span>
-          <span id="nav-count-rfa" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        <button data-tab="rfa" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+          <span class="flex items-center gap-2.5 min-w-0 text-left leading-snug"><i class="fa-solid fa-file-signature w-4 text-center flex-shrink-0"></i> <span>Request for Approval</span></span>
+          <span id="nav-count-rfa" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full flex-shrink-0">0</span>
         </button>
 
-        <button data-tab="rfma" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-          <span class="flex items-center gap-2.5"><i class="fa-solid fa-clipboard-check w-4 text-center"></i> Request for Material Approval</span>
-          <span id="nav-count-rfma" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        <button data-tab="rfma" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+          <span class="flex items-center gap-2.5 min-w-0 text-left leading-snug"><i class="fa-solid fa-clipboard-check w-4 text-center flex-shrink-0"></i> <span>Request for Material Approval</span></span>
+          <span id="nav-count-rfma" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full flex-shrink-0">0</span>
         </button>
 
-        <button data-tab="rfi" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-          <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-question w-4 text-center"></i> Request for Information</span>
-          <span id="nav-count-rfi" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        <button data-tab="rfi" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+          <span class="flex items-center gap-2.5 min-w-0 text-left leading-snug"><i class="fa-solid fa-circle-question w-4 text-center flex-shrink-0"></i> <span>Request for Information</span></span>
+          <span id="nav-count-rfi" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full flex-shrink-0">0</span>
         </button>
 
-        <button data-tab="material" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-          <span class="flex items-center gap-2.5"><i class="fa-solid fa-truck-ramp-box w-4 text-center"></i> Material Req. & Approval</span>
-          <span id="nav-count-material" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        <button data-tab="material" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+          <span class="flex items-center gap-2.5 min-w-0 text-left leading-snug"><i class="fa-solid fa-truck-ramp-box w-4 text-center flex-shrink-0"></i> <span>Material Req. &amp; Approval</span></span>
+          <span id="nav-count-material" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full flex-shrink-0">0</span>
         </button>
 
-        <button data-tab="transmittal" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
-          <span class="flex items-center gap-2.5"><i class="fa-solid fa-paper-plane w-4 text-center"></i> Transmittals</span>
-          <span id="nav-count-transmittal" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        <button data-tab="transmittal" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+          <span class="flex items-center gap-2.5 min-w-0 text-left leading-snug"><i class="fa-solid fa-paper-plane w-4 text-center flex-shrink-0"></i> <span>Transmittals</span></span>
+          <span id="nav-count-transmittal" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full flex-shrink-0">0</span>
         </button>
       </nav>
 
