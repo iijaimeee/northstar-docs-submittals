@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Project Northstar — Materials, Documents & Submittals Monitor</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="icon" type="image/png" href="PEC-logo.png" />
   <link rel="apple-touch-icon" href="PEC-logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -313,12 +313,61 @@
         </div>
 
         <div id="dynamicFormFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+        <!-- File Attachment Picker (PDF for RFA/RFMA/RFI; Optional Doc/Picture for Transmittal) -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label id="formFileLabel" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-paperclip text-amber-600"></i> Attach PDF File(s)
+            </label>
+            <span id="formFileHint" class="text-[10px] text-slate-500">PDF files (.pdf)</span>
+          </div>
+          <input id="formFileInput" type="file" multiple class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer" />
+          <div id="formStagedFiles" class="space-y-1.5 pt-1"></div>
+        </div>
       </form>
       <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
         <button type="button" onclick="closeRecordModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg transition">Cancel</button>
         <button type="submit" form="recordForm" class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg shadow-sm transition">
           <i class="fa-solid fa-floppy-disk mr-1"></i> Save Record
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Record & Attachment Viewer Modal -->
+  <div id="viewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="min-w-0">
+          <h3 id="viewModalTitle" class="text-base font-bold text-slate-900 truncate">Record Details</h3>
+          <p id="viewModalRef" class="font-mono text-xs text-amber-700 font-semibold truncate"></p>
+        </div>
+        <button onclick="closeViewModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto scrollbar-thin p-5 space-y-5 text-xs">
+        <div id="viewMetaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200"></div>
+
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-paperclip text-sky-600"></i> Attached Files
+            </h4>
+            <label id="viewAddFileBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 cursor-pointer transition">
+              <i class="fa-solid fa-plus"></i> <span id="viewAddFileLabel">Add PDF</span>
+              <input id="viewFileInput" type="file" multiple class="hidden" />
+            </label>
+          </div>
+          <div id="viewFilesList" class="space-y-2"></div>
+          <div id="viewFilePreview" class="rounded-xl border border-slate-200 bg-slate-950/5 overflow-hidden"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeViewModal()" class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg">Close</button>
       </div>
     </div>
   </div>
@@ -412,7 +461,7 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"></div>
 
   <script>
-    const STORAGE_KEY = 'northstar_pecc_submittals_v4';
+    const STORAGE_KEY = 'northstar_pecc_submittals_v5';
     const SHEET_URL_KEY = 'northstar_pecc_sheet_url';
     const API_URL_KEY = 'northstar_pecc_api_url';
     const PASSCODE_KEY = 'northstar_pecc_passcode';
@@ -436,6 +485,9 @@
         short: 'RFA',
         icon: 'fa-file-signature',
         color: 'amber',
+        accept: '.pdf,application/pdf',
+        fileLabel: 'Attach PDF File(s)',
+        fileHint: 'PDF files only (.pdf)',
         statuses: ['Pending', 'Under Review', 'Approved', 'Approved w/ Comments', 'Revise & Resubmit', 'Rejected'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
@@ -453,6 +505,9 @@
         short: 'RFI',
         icon: 'fa-circle-question',
         color: 'sky',
+        accept: '.pdf,application/pdf',
+        fileLabel: 'Attach PDF File(s)',
+        fileHint: 'PDF files only (.pdf)',
         statuses: ['Open', 'Under Review', 'Answered', 'Closed'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
@@ -470,6 +525,9 @@
         short: 'RFMA',
         icon: 'fa-truck-ramp-box',
         color: 'rose',
+        accept: '.pdf,application/pdf',
+        fileLabel: 'Attach PDF File(s)',
+        fileHint: 'PDF files only (.pdf)',
         statuses: ['Requested', 'Under Review', 'Approved', 'Approved w/ Comments', 'For PO', 'Ordered', 'In Transit', 'Delivered', 'Rejected', 'Cancelled'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
@@ -488,6 +546,9 @@
         short: 'TR',
         icon: 'fa-paper-plane',
         color: 'teal',
+        accept: '.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,application/pdf,image/*',
+        fileLabel: 'Attach Document or Picture (Optional)',
+        fileHint: 'Optional • PDF, Office docs, or images',
         statuses: ['Sent', 'Acknowledged', 'For Action', 'Closed'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
@@ -501,6 +562,63 @@
         ]
       }
     };
+
+    // IndexedDB helper for storing PDFs, documents & images
+    let idb = null;
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (idb) return resolve(idb);
+        const req = indexedDB.open('NorthstarSubmittalsFilesDB', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('attachments')) {
+            const store = db.createObjectStore('attachments', { keyPath: 'fileId' });
+            store.createIndex('recordId', 'recordId', { unique: false });
+          }
+        };
+        req.onsuccess = (e) => { idb = e.target.result; resolve(idb); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function saveAttachmentToIDB(recordId, file) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('attachments', 'readwrite');
+        const item = {
+          fileId: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          recordId,
+          name: file.name,
+          type: file.type || 'application/octet-stream',
+          size: file.size,
+          blob: file
+        };
+        tx.objectStore('attachments').add(item);
+        tx.oncomplete = () => resolve(item);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function getAttachmentsForRecord(recordId) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('attachments', 'readonly');
+        const idx = tx.objectStore('attachments').index('recordId');
+        const req = idx.getAll(recordId);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function deleteAttachmentFromIDB(fileId) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('attachments', 'readwrite');
+        tx.objectStore('attachments').delete(fileId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
 
     function getSeedData() {
       const today = new Date();
@@ -529,15 +647,16 @@
       };
     }
 
-    function getApiUrl() {
-      return localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL;
-    }
+    function getApiUrl() { return localStorage.getItem(API_URL_KEY) || DEFAULT_API_URL; }
 
     let state = {
       activeTab: 'dashboard',
       editingId: null,
       editingModule: null,
       approvingId: null,
+      viewingMod: null,
+      viewingId: null,
+      stagedFiles: [],
       mode: sessionStorage.getItem(MODE_KEY) || 'guest',
       data: loadData()
     };
@@ -551,13 +670,12 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
       return seed;
     }
-
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
       updateSidebarCounts();
     }
 
-    // Access Gate Logic (verified by Apps Script)
+    // Access Gate
     function openAccessGate() {
       document.getElementById('gateError').classList.add('hidden');
       document.getElementById('gatePasscode').value = '';
@@ -584,10 +702,8 @@
       const input = document.getElementById('gatePasscode').value.trim();
       const apiUrl = getApiUrl();
       if (!input) return;
-
       const btn = document.getElementById('unlockBtn');
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking...`;
+      btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Checking...`;
       try {
         const res = await fetch(`${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=verify&passcode=${encodeURIComponent(input)}`);
         const json = await res.json();
@@ -608,8 +724,7 @@
         document.getElementById('gateError').textContent = 'Could not reach Apps Script URL.';
         document.getElementById('gateError').classList.remove('hidden');
       } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-lock-open mr-1"></i> Unlock Live`;
+        btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-lock-open mr-1"></i> Unlock Live`;
       }
     }
     document.getElementById('gatePasscode').addEventListener('keydown', (e) => { if (e.key === 'Enter') loginWithPasscode(); });
@@ -631,6 +746,12 @@
     }
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
     }
     function statusBadge(status) {
       const s = (status || '').toLowerCase();
@@ -825,10 +946,18 @@
       tbody.innerHTML = rows.map(r => {
         const refNo = buildRefNo(mod, r.pkg, r.discipline, r.seqNo, r.revisionCount);
         const isLocked = mod === 'material' && !!r.approvedLocked;
+        const isPdfMod = ['rfa', 'rfi', 'material'].includes(mod);
+
+        const viewBtn = `<button onclick="openViewModal('${mod}', '${r.id}')" class="px-2 py-1 rounded bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 font-semibold text-[10px]" title="View details & files"><i class="fa-solid fa-eye mr-0.5"></i> View</button>`;
+        const pdfQuickBtn = isPdfMod
+          ? `<button onclick="openViewModal('${mod}', '${r.id}', true)" class="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold text-[10px]" title="View / Add PDF"><i class="fa-solid fa-file-pdf mr-0.5"></i> PDF</button>`
+          : '';
 
         const actions = isLocked
-          ? `<span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-lock text-[9px]"></i> Locked</span>`
+          ? `<div class="flex items-center gap-1 whitespace-nowrap">${viewBtn}${pdfQuickBtn}<span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-lock text-[9px]"></i> Locked</span></div>`
           : `<div class="flex items-center gap-1 whitespace-nowrap">
+              ${viewBtn}
+              ${pdfQuickBtn}
               ${mod === 'rfa' ? `<button onclick="incrementRev('${r.id}')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 font-semibold text-[10px]" title="Add next revision letter">+Rev</button>` : ''}
               ${mod === 'material' ? `<button onclick="openApproveModal('${r.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-[10px]" title="Approve & Lock"><i class="fa-solid fa-check mr-0.5"></i> Approve</button>` : ''}
               <button onclick="openEditModal('${mod}', '${r.id}')" class="p-1.5 rounded hover:bg-slate-100 text-slate-500 hover:text-slate-900" title="Edit"><i class="fa-solid fa-pen"></i></button>
@@ -899,6 +1028,111 @@
       }).join('');
     }
 
+    // View Record & Attachment Viewer
+    async function openViewModal(mod, id, promptFilePicker = false) {
+      const rec = (state.data[mod] || []).find(r => r.id === id);
+      if (!rec) return;
+      state.viewingMod = mod;
+      state.viewingId = id;
+      const cfg = MODULE_CONFIG[mod];
+      const refNo = buildRefNo(mod, rec.pkg, rec.discipline, rec.seqNo, rec.revisionCount);
+
+      document.getElementById('viewModalTitle').textContent = cfg.label;
+      document.getElementById('viewModalRef').textContent = refNo;
+
+      const metaRows = [
+        ['Package', rec.pkg],
+        ['Discipline', `${DISC_CODES[rec.discipline] || ''} - ${rec.discipline}`],
+        ['Status', rec.status],
+        ['Party', rec.party || '—']
+      ];
+      if (mod === 'rfa') metaRows.push(['Revisions Made', `${rec.revisionCount} (${refNo})`], ['Date Submitted', rec.dateSubmitted || '—'], ['Date Returned', rec.dateReturned || '—'], ['Title', rec.title]);
+      if (mod === 'rfi') metaRows.push(['Priority', rec.priority], ['Date Raised', rec.dateRaised || '—'], ['Date Answered', rec.dateAnswered || '—'], ['Subject', rec.subject]);
+      if (mod === 'material') metaRows.push(['Quantity', rec.qty], ['Supplier', rec.supplier || '—'], ['Date Requested', rec.dateRequested || '—'], ['Date Needed', rec.dateNeeded || '—'], ['Approver Name', rec.approverName || 'Pending'], ['Material / Item', rec.item]);
+      if (mod === 'transmittal') metaRows.push(['Signed', rec.signed || 'No'], ['Purpose', rec.purpose], ['Date Sent', rec.dateSent || '—'], ['Subject', rec.subject]);
+      if (rec.remarks) metaRows.push(['Remarks', rec.remarks]);
+
+      document.getElementById('viewMetaGrid').innerHTML = metaRows.map(([k, v]) => `
+        <div><span class="text-[10px] font-semibold uppercase text-slate-400 block">${escapeHtml(k)}</span><span class="font-medium text-slate-800">${escapeHtml(v)}</span></div>
+      `).join('');
+
+      const fileInput = document.getElementById('viewFileInput');
+      fileInput.accept = cfg.accept;
+      document.getElementById('viewAddFileLabel').textContent = mod === 'transmittal' ? 'Add Doc / Picture' : 'Add PDF';
+      document.getElementById('viewFilePreview').innerHTML = '';
+
+      await refreshViewFilesList();
+      document.getElementById('viewModal').classList.remove('hidden');
+      if (promptFilePicker) fileInput.click();
+    }
+
+    async function refreshViewFilesList() {
+      const files = await getAttachmentsForRecord(state.viewingId);
+      const listEl = document.getElementById('viewFilesList');
+      if (!files.length) {
+        listEl.innerHTML = `<p class="text-slate-400 italic py-2">No files attached yet.</p>`;
+        return;
+      }
+      listEl.innerHTML = files.map(f => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white">
+          <div class="min-w-0 flex items-center gap-2">
+            <i class="fa-solid ${f.type.includes('pdf') ? 'fa-file-pdf text-rose-600' : f.type.startsWith('image/') ? 'fa-file-image text-emerald-600' : 'fa-file-lines text-sky-600'} text-sm"></i>
+            <span class="font-medium text-slate-800 truncate">${escapeHtml(f.name)}</span>
+            <span class="text-[10px] text-slate-400 flex-shrink-0">(${formatBytes(f.size)})</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button onclick="previewAttachment('${f.fileId}')" class="px-2.5 py-1 rounded bg-sky-50 text-sky-700 hover:bg-sky-100 font-semibold text-[10px]">Preview</button>
+            <button onclick="removeSavedAttachment('${f.fileId}')" class="p-1 text-slate-400 hover:text-rose-600" title="Remove file"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function previewAttachment(fileId) {
+      const files = await getAttachmentsForRecord(state.viewingId);
+      const f = files.find(x => x.fileId === fileId);
+      if (!f) return;
+      const url = URL.createObjectURL(f.blob);
+      const box = document.getElementById('viewFilePreview');
+      if (f.type.includes('pdf')) {
+        box.innerHTML = `<iframe src="${url}" class="w-full h-96 border-0" title="${escapeHtml(f.name)}"></iframe>`;
+      } else if (f.type.startsWith('image/')) {
+        box.innerHTML = `<div class="p-3 flex justify-center bg-slate-900"><img src="${url}" alt="${escapeHtml(f.name)}" class="max-h-96 object-contain rounded" /></div>`;
+      } else {
+        box.innerHTML = `<div class="p-4 flex items-center justify-between bg-white">
+          <span class="text-slate-700">Document ready: <strong>${escapeHtml(f.name)}</strong></span>
+          <a href="${url}" download="${escapeHtml(f.name)}" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold"><i class="fa-solid fa-download mr-1"></i> Download</a>
+        </div>`;
+      }
+    }
+
+    async function removeSavedAttachment(fileId) {
+      await deleteAttachmentFromIDB(fileId);
+      document.getElementById('viewFilePreview').innerHTML = '';
+      await refreshViewFilesList();
+      showToast('Attachment removed');
+    }
+
+    document.getElementById('viewFileInput').addEventListener('change', async (e) => {
+      const mod = state.viewingMod;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        if (['rfa', 'rfi', 'material'].includes(mod) && !file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+          showToast(`Skipped "${file.name}" — PDF only for ${MODULE_CONFIG[mod].short}`);
+          continue;
+        }
+        await saveAttachmentToIDB(state.viewingId, file);
+      }
+      e.target.value = '';
+      await refreshViewFilesList();
+      showToast('File attached');
+    });
+
+    function closeViewModal() {
+      document.getElementById('viewModal').classList.add('hidden');
+      document.getElementById('viewFilePreview').innerHTML = '';
+    }
+
     // Approve & Lock Material Request
     function openApproveModal(id) {
       const rec = (state.data.material || []).find(r => r.id === id);
@@ -941,8 +1175,10 @@
       renderModuleTable('rfa');
       showToast(`Updated to ${buildRefNo('rfa', rec.pkg, rec.discipline, rec.seqNo, rec.revisionCount)}`);
     }
-    function deleteRecord(mod, id) {
+    async function deleteRecord(mod, id) {
       if (!confirm('Delete this record?')) return;
+      const existingFiles = await getAttachmentsForRecord(id);
+      for (const f of existingFiles) await deleteAttachmentFromIDB(f.fileId);
       state.data[mod] = (state.data[mod] || []).filter(r => r.id !== id);
       saveData();
       renderModuleTable(mod);
@@ -968,22 +1204,58 @@
       updateRefPreview();
     }
 
+    function configureFileInputForModule(mod) {
+      const cfg = MODULE_CONFIG[mod];
+      document.getElementById('formFileLabel').innerHTML = `<i class="fa-solid fa-paperclip text-amber-600"></i> ${escapeHtml(cfg.fileLabel)}`;
+      document.getElementById('formFileHint').textContent = cfg.fileHint;
+      document.getElementById('formFileInput').accept = cfg.accept;
+      renderStagedFiles();
+    }
+    function renderStagedFiles() {
+      const el = document.getElementById('formStagedFiles');
+      if (!state.stagedFiles.length) { el.innerHTML = ''; return; }
+      el.innerHTML = state.stagedFiles.map((f, idx) => `
+        <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded border border-slate-200">
+          <span class="truncate font-medium text-slate-700">${escapeHtml(f.name)} <span class="text-slate-400">(${formatBytes(f.size)})</span></span>
+          <button type="button" onclick="removeStagedFile(${idx})" class="text-slate-400 hover:text-rose-600 ml-2"><i class="fa-solid fa-xmark"></i></button>
+        </div>`).join('');
+    }
+    function removeStagedFile(idx) {
+      state.stagedFiles.splice(idx, 1);
+      renderStagedFiles();
+    }
+    document.getElementById('formFileInput').addEventListener('change', (e) => {
+      const mod = document.getElementById('formModule').value;
+      const picked = Array.from(e.target.files || []);
+      for (const file of picked) {
+        if (['rfa', 'rfi', 'material'].includes(mod) && !file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+          showToast(`"${file.name}" is not a PDF — skipped`);
+          continue;
+        }
+        state.stagedFiles.push(file);
+      }
+      e.target.value = '';
+      renderStagedFiles();
+    });
+
     function openAddModal() {
       const defaultMod = state.activeTab === 'dashboard' ? 'rfa' : state.activeTab;
-      state.editingId = null; state.editingModule = defaultMod;
+      state.editingId = null; state.editingModule = defaultMod; state.stagedFiles = [];
       document.getElementById('recordModalTitle').textContent = 'Add New Record';
       setupFormSelectors(defaultMod, 'CP09', 'Structural', false);
       renderDynamicFields(defaultMod, { seqNo: getNextSeqNo(defaultMod, 'CP09', 'Structural'), revisionCount: 0 });
+      configureFileInputForModule(defaultMod);
       updateRefPreview();
       document.getElementById('recordModal').classList.remove('hidden');
     }
     function openEditModal(mod, id) {
       const rec = (state.data[mod] || []).find(r => r.id === id);
       if (!rec || (mod === 'material' && rec.approvedLocked)) return;
-      state.editingId = id; state.editingModule = mod;
+      state.editingId = id; state.editingModule = mod; state.stagedFiles = [];
       document.getElementById('recordModalTitle').textContent = `Edit ${MODULE_CONFIG[mod].label}`;
       setupFormSelectors(mod, rec.pkg, rec.discipline, true);
       renderDynamicFields(mod, rec);
+      configureFileInputForModule(mod);
       updateRefPreview();
       document.getElementById('recordModal').classList.remove('hidden');
     }
@@ -1020,14 +1292,15 @@
     function closeRecordModal() { document.getElementById('recordModal').classList.add('hidden'); }
 
     document.getElementById('formModule').addEventListener('change', (e) => {
-      state.editingModule = e.target.value;
+      state.editingModule = e.target.value; state.stagedFiles = [];
       renderDynamicFields(e.target.value, { seqNo: getNextSeqNo(e.target.value, document.getElementById('formPackage').value, document.getElementById('formDiscipline').value), revisionCount: 0 });
+      configureFileInputForModule(e.target.value);
       updateRefPreview();
     });
     document.getElementById('formPackage').addEventListener('change', applyAutoSeqIfNew);
     document.getElementById('formDiscipline').addEventListener('change', applyAutoSeqIfNew);
 
-    document.getElementById('recordForm').addEventListener('submit', (e) => {
+    document.getElementById('recordForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const mod = state.editingModule;
       const pkg = document.getElementById('formPackage').value;
@@ -1039,6 +1312,11 @@
       });
       if (mod === 'material') { record.approvedLocked = false; record.approverName = ''; }
       record.refNo = buildRefNo(mod, pkg, discipline, record.seqNo, record.revisionCount);
+
+      for (const file of state.stagedFiles) {
+        await saveAttachmentToIDB(record.id, file);
+      }
+      state.stagedFiles = [];
 
       if (!state.data[mod]) state.data[mod] = [];
       if (state.editingId) {
@@ -1064,11 +1342,7 @@
       try {
         const res = await fetch(`${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=getAll&passcode=${encodeURIComponent(passcode)}`);
         const json = await res.json();
-        if (!json.ok) {
-          updateSyncStatus(false, 'Passcode rejected');
-          openAccessGate();
-          return;
-        }
+        if (!json.ok) { updateSyncStatus(false, 'Passcode rejected'); openAccessGate(); return; }
         Object.keys(MODULE_CONFIG).forEach(mod => { if (Array.isArray(json[mod])) state.data[mod] = json[mod]; });
         saveData();
         if (state.activeTab === 'dashboard') renderDashboard(); else renderModuleTable(state.activeTab);
@@ -1086,12 +1360,7 @@
       const apiUrl = getApiUrl();
       const passcode = sessionStorage.getItem(PASSCODE_KEY) || '';
       try {
-        await fetch(apiUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'upsert', passcode, module: mod, record })
-        });
+        await fetch(apiUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'upsert', passcode, module: mod, record }) });
         updateSyncStatus(true, 'Synced with Google Sheet');
       } catch (err) {}
     }
@@ -1109,8 +1378,7 @@
       const apiUrl = document.getElementById('apiUrlInput').value.trim();
       if (url) { localStorage.setItem(SHEET_URL_KEY, url); document.getElementById('openSheetLink').href = url; }
       if (apiUrl) localStorage.setItem(API_URL_KEY, apiUrl);
-      applyModeUI();
-      showToast('Settings saved');
+      applyModeUI(); showToast('Settings saved');
       if (state.mode === 'live') syncFromSheet();
     }
 
@@ -1158,7 +1426,8 @@
       document.getElementById(id).addEventListener('input', () => { if (state.activeTab !== 'dashboard') renderModuleTable(state.activeTab); });
     });
 
-    (function init() {
+    (async function init() {
+      await openIDB().catch(() => {});
       const savedTitle = localStorage.getItem(TITLE_KEY) || DEFAULT_TITLE;
       document.getElementById('sidebarProjectTitle').textContent = savedTitle;
       document.getElementById('pageSubtitle').textContent = `${savedTitle} • Precepts Electro-Tech Construction Corp. • TECO Industrial Park, Mabalacat, Pampanga`;
