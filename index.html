@@ -96,6 +96,11 @@
           <span id="nav-count-rfa" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
         </button>
 
+        <button data-tab="rfma" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-clipboard-check w-4 text-center"></i> Request for Material Approval</span>
+          <span id="nav-count-rfma" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        </button>
+
         <button data-tab="rfi" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
           <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-question w-4 text-center"></i> Request for Information</span>
           <span id="nav-count-rfi" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
@@ -131,33 +136,22 @@
 
     <!-- Main Content -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Bar -->
-      <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+      <!-- Top Bar (Add Record aligned on same line as Logo & Title) -->
+      <header class="no-print bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 sticky top-0 z-20">
         <div class="flex items-center gap-3 min-w-0">
           <img src="PECC-Logo-Long.png" alt="Precepts Electro-Tech Construction Corp." class="hidden md:block h-7 object-contain flex-shrink-0 border-r border-slate-200 pr-3" onerror="this.style.display='none'" />
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">Dashboard Overview</h2>
-              <span id="modeBadge" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">DEMO MODE</span>
+              <span id="modeBadge" class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 flex-shrink-0">DEMO MODE</span>
             </div>
             <p id="pageSubtitle" class="text-[11px] text-slate-500 truncate">Project Northstar • Precepts Electro-Tech Construction Corp. • TECO Industrial Park, Mabalacat, Pampanga</p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="syncFromSheet()" id="syncBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition">
-            <i class="fa-solid fa-arrows-rotate"></i> Sync Now
-          </button>
-          <button onclick="openSheetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
-            <i class="fa-solid fa-table"></i> Link Sheet
-          </button>
-          <button onclick="exportCurrentCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
-            <i class="fa-solid fa-file-csv"></i> CSV
-          </button>
-          <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition">
-            <i class="fa-solid fa-plus"></i> Add Record
-          </button>
-        </div>
+        <button onclick="openAddModal()" class="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 shadow-sm transition whitespace-nowrap">
+          <i class="fa-solid fa-plus"></i> Add Record
+        </button>
       </header>
 
       <!-- Main Body -->
@@ -314,8 +308,8 @@
 
         <div id="dynamicFormFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
-        <!-- File Attachment Picker (PDF for RFA/RFMA/RFI; Optional Doc/Picture for Transmittal) -->
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
+        <!-- File Attachment Picker (Hidden for Material Req. & Approval) -->
+        <div id="formFileSection" class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <label id="formFileLabel" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
               <i class="fa-solid fa-paperclip text-amber-600"></i> Attach PDF File(s)
@@ -399,42 +393,6 @@
     </div>
   </div>
 
-  <!-- Google Sheet Modal -->
-  <div id="sheetModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-emerald-50">
-        <h3 class="text-base font-bold text-emerald-900 flex items-center gap-2">
-          <i class="fa-solid fa-table text-emerald-600"></i> Google Sheet & Apps Script Connection
-        </h3>
-        <button onclick="closeSheetModal()" class="w-8 h-8 rounded-lg hover:bg-emerald-100 text-emerald-700 flex items-center justify-center">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-4 text-xs">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Google Sheet URL</label>
-          <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/40" />
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Google Apps Script Web App URL (<code>/exec</code>)</label>
-          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="saveSheetSettings()" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">Save Links</button>
-          <a id="openSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Google Sheet
-          </a>
-          <button onclick="exportAllCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 text-slate-800 font-semibold border border-slate-200 hover:bg-slate-200 transition">
-            <i class="fa-solid fa-download"></i> Download CSV
-          </button>
-          <button onclick="copyAllCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200 hover:bg-emerald-100 transition">
-            <i class="fa-solid fa-copy"></i> Copy All CSV
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Project Title Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
@@ -461,14 +419,12 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"></div>
 
   <script>
-    const STORAGE_KEY = 'northstar_pecc_submittals_v5';
-    const SHEET_URL_KEY = 'northstar_pecc_sheet_url';
+    const STORAGE_KEY = 'northstar_pecc_submittals_v6';
     const API_URL_KEY = 'northstar_pecc_api_url';
     const PASSCODE_KEY = 'northstar_pecc_passcode';
     const TITLE_KEY = 'northstar_pecc_project_title';
     const MODE_KEY = 'northstar_pecc_mode';
     const DEFAULT_TITLE = 'Project Northstar';
-    const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1348a0P8ZjT95ecQKVF10wHX6VlzOeOXMiqTssUs18Qg/edit?usp=drivesdk&ouid=113860931886638576757';
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxr3w-9t4bhe-3ed77Tl0KMNueqlr6T-TI762RambfStGXBEIMP-UzgBDY64FYt9-F3/exec';
 
     const PACKAGES = ['CP01', 'CP02', 'CP05', 'CP06', 'CP09', 'CP09A', 'CP13A', 'CP13B'];
@@ -485,6 +441,7 @@
         short: 'RFA',
         icon: 'fa-file-signature',
         color: 'amber',
+        supportsFiles: true,
         accept: '.pdf,application/pdf',
         fileLabel: 'Attach PDF File(s)',
         fileHint: 'PDF files only (.pdf)',
@@ -500,11 +457,34 @@
           { key: 'remarks', label: 'Remarks', type: 'textarea', span: 2 }
         ]
       },
+      rfma: {
+        label: 'Request for Material Approval',
+        short: 'RFMA',
+        icon: 'fa-clipboard-check',
+        color: 'indigo',
+        supportsFiles: true,
+        accept: '.pdf,application/pdf',
+        fileLabel: 'Attach PDF File(s)',
+        fileHint: 'PDF files only (.pdf)',
+        statuses: ['Pending', 'Under Review', 'Approved', 'Approved w/ Comments', 'Revise & Resubmit', 'Rejected'],
+        fields: [
+          { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
+          { key: 'revisionCount', label: 'Revisions Made (0=orig, 1=A, 2=B...)', type: 'number', min: 0, required: true },
+          { key: 'title', label: 'Material / Product Submittal Title', type: 'text', required: true, span: 2 },
+          { key: 'supplier', label: 'Supplier / Brand', type: 'text', placeholder: 'e.g., SteelAsia / Holcim' },
+          { key: 'party', label: 'Approving Party', type: 'text', placeholder: 'e.g., QA/QC Consultant / Client PM', required: true },
+          { key: 'status', label: 'Status', type: 'select', optionsKey: 'statuses', required: true },
+          { key: 'dateSubmitted', label: 'Date Submitted', type: 'date', required: true },
+          { key: 'dateReturned', label: 'Date Returned', type: 'date' },
+          { key: 'remarks', label: 'Remarks', type: 'textarea', span: 2 }
+        ]
+      },
       rfi: {
         label: 'Request for Information',
         short: 'RFI',
         icon: 'fa-circle-question',
         color: 'sky',
+        supportsFiles: true,
         accept: '.pdf,application/pdf',
         fileLabel: 'Attach PDF File(s)',
         fileHint: 'PDF files only (.pdf)',
@@ -522,12 +502,10 @@
       },
       material: {
         label: 'Material Requests & Approval',
-        short: 'RFMA',
+        short: 'MR',
         icon: 'fa-truck-ramp-box',
         color: 'rose',
-        accept: '.pdf,application/pdf',
-        fileLabel: 'Attach PDF File(s)',
-        fileHint: 'PDF files only (.pdf)',
+        supportsFiles: false,
         statuses: ['Requested', 'Under Review', 'Approved', 'Approved w/ Comments', 'For PO', 'Ordered', 'In Transit', 'Delivered', 'Rejected', 'Cancelled'],
         fields: [
           { key: 'seqNo', label: 'Document Number (Auto)', type: 'number', min: 1, required: true },
@@ -546,6 +524,7 @@
         short: 'TR',
         icon: 'fa-paper-plane',
         color: 'teal',
+        supportsFiles: true,
         accept: '.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.webp,application/pdf,image/*',
         fileLabel: 'Attach Document or Picture (Optional)',
         fileHint: 'Optional • PDF, Office docs, or images',
@@ -563,7 +542,7 @@
       }
     };
 
-    // IndexedDB helper for storing PDFs, documents & images
+    // IndexedDB for storing PDFs, documents & images
     let idb = null;
     function openIDB() {
       return new Promise((resolve, reject) => {
@@ -632,14 +611,17 @@
           { id: 'rfa-1', pkg: 'CP09', discipline: 'Structural', seqNo: 85, revisionCount: 1, title: 'Warehouse Mezzanine Steel Framing Shop Drawings', party: 'Structural Consultant', dateSubmitted: fmtOffset(-14), dateReturned: fmtOffset(-7), status: 'Approved w/ Comments', remarks: 'Rev A incorporates bolt spacing comment' },
           { id: 'rfa-2', pkg: 'CP09A', discipline: 'Architectural', seqNo: 12, revisionCount: 2, title: 'Epoxy Flooring Layout & Cove Base Details', party: 'Client Architect', dateSubmitted: fmtOffset(-10), dateReturned: '', status: 'Under Review', remarks: 'Production area food-grade spec' }
         ],
+        rfma: [
+          { id: 'rfma-1', pkg: 'CP09A', discipline: 'Fire Pro', seqNo: 9, revisionCount: 0, title: 'ESFR Upright Sprinkler Heads K-25.2 Submittal', supplier: 'TYCO / Local Dist.', party: 'Fire Pro Consultant', dateSubmitted: fmtOffset(-5), dateReturned: '', status: 'Under Review', remarks: 'UL/FM listed data sheets attached' },
+          { id: 'rfma-2', pkg: 'CP02', discipline: 'Structural', seqNo: 11, revisionCount: 1, title: '16mm Ø Grade 60 Deformed Rebar Mill Cert Submittal', supplier: 'SteelAsia', party: 'Client QA/QC', dateSubmitted: fmtOffset(-12), dateReturned: fmtOffset(-6), status: 'Approved', remarks: 'Approved for CP02 foundations' }
+        ],
         rfi: [
           { id: 'rfi-1', pkg: 'CP09A', discipline: 'Structural', seqNo: 14, priority: 'High', subject: 'Clarification on slab-on-grade dowel spacing at Grid Line D', party: 'Structural Consultant', dateRaised: fmtOffset(-6), dateAnswered: '', status: 'Open', remarks: 'Impacting pour schedule' },
           { id: 'rfi-2', pkg: 'CP02', discipline: 'Electrical', seqNo: 15, priority: 'Normal', subject: 'Exact mounting height for dock leveler control panels', party: 'MEP Consultant', dateRaised: fmtOffset(-9), dateAnswered: fmtOffset(-3), status: 'Answered', remarks: 'Confirmed 1.4m AFF' }
         ],
         material: [
           { id: 'mat-1', pkg: 'CP02', discipline: 'Structural', seqNo: 8, qty: '240 pcs', item: '16mm Ø x 6m Deformed Rebars Grade 60', supplier: 'SteelAsia', party: 'Client PM / QA/QC', approverName: 'Engr. Jovito Cabrera Jr.', approvedLocked: true, dateRequested: fmtOffset(-7), dateNeeded: fmtOffset(3), status: 'For PO', remarks: 'Mill test certificates attached' },
-          { id: 'mat-2', pkg: 'CP09A', discipline: 'Fire Pro', seqNo: 9, qty: '60 pcs', item: 'ESFR Upright Sprinkler Heads K-25.2', supplier: 'TYCO / Local Dist.', party: 'Fire Pro Consultant', approverName: '', approvedLocked: false, dateRequested: fmtOffset(-4), dateNeeded: fmtOffset(6), status: 'Under Review', remarks: 'UL/FM listed submittal' },
-          { id: 'mat-3', pkg: 'CP01', discipline: 'Civil', seqNo: 10, qty: '150 bags', item: 'Portland Cement Type I (40kg)', supplier: 'Holcim', party: 'PECC Site Management', approverName: '', approvedLocked: false, dateRequested: fmtOffset(-8), dateNeeded: fmtOffset(-1), status: 'Requested', remarks: 'Overdue — urgent site pour' }
+          { id: 'mat-2', pkg: 'CP01', discipline: 'Civil', seqNo: 10, qty: '150 bags', item: 'Portland Cement Type I (40kg)', supplier: 'Holcim', party: 'PECC Site Management', approverName: '', approvedLocked: false, dateRequested: fmtOffset(-8), dateNeeded: fmtOffset(-1), status: 'Requested', remarks: 'Overdue — urgent site pour' }
         ],
         transmittal: [
           { id: 'tr-1', pkg: 'CP09', discipline: 'Structural', seqNo: 21, dateSent: fmtOffset(-8), party: 'Monde Nissin Project Management', signed: 'Yes', purpose: 'For Approval', subject: 'PECC-MPI-Northstar-CP09-RFA-STR-085A Mezzanine Framing', status: 'Acknowledged', remarks: 'Uploaded to Basecamp 7.14 Engineering' }
@@ -664,7 +646,11 @@
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.rfma)) parsed.rfma = [];
+          return parsed;
+        }
       } catch (e) {}
       const seed = getSeedData();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
@@ -686,8 +672,8 @@
       const badge = document.getElementById('modeBadge');
       badge.textContent = isLive ? 'LIVE MODE' : 'DEMO MODE';
       badge.className = isLive
-        ? 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200'
-        : 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200';
+        ? 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 flex-shrink-0'
+        : 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200 flex-shrink-0';
       document.getElementById('switchModeLabel').textContent = isLive ? 'Switch Mode / Lock' : 'Unlock Live Mode';
       updateSyncStatus(isLive, isLive ? 'Live Sheet Active' : 'Guest Demo Mode');
     }
@@ -738,7 +724,8 @@
     function buildRefNo(mod, pkg, discipline, seqNo, revisionCount = 0) {
       const type = MODULE_CONFIG[mod]?.short || mod.toUpperCase();
       const disc = DISC_CODES[discipline] || 'OTH';
-      return `PECC-MPI-Northstar-${pkg}-${type}-${disc}-${pad3(seqNo)}${mod === 'rfa' ? formatRevSuffix(revisionCount) : ''}`;
+      const hasRev = mod === 'rfa' || mod === 'rfma';
+      return `PECC-MPI-Northstar-${pkg}-${type}-${disc}-${pad3(seqNo)}${hasRev ? formatRevSuffix(revisionCount) : ''}`;
     }
     function getNextSeqNo(mod, pkg, discipline) {
       const list = (state.data[mod] || []).filter(r => r.pkg === pkg && r.discipline === discipline);
@@ -857,13 +844,13 @@
           <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></div>
         </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
-          <div><p class="text-[11px] font-semibold text-slate-500 uppercase">Urgent RFMA (≤7d)</p><p class="text-2xl font-extrabold text-rose-600 mt-1">${urgentMRs.length}</p></div>
+          <div><p class="text-[11px] font-semibold text-slate-500 uppercase">Urgent MR (≤7d)</p><p class="text-2xl font-extrabold text-rose-600 mt-1">${urgentMRs.length}</p></div>
           <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
         </div>`;
 
       const total = all.length || 1;
       document.getElementById('breakdownTotal').textContent = `${all.length} total`;
-      const colorMap = { amber: 'bg-amber-500', sky: 'bg-sky-500', rose: 'bg-rose-500', teal: 'bg-teal-500' };
+      const colorMap = { amber: 'bg-amber-500', indigo: 'bg-indigo-500', sky: 'bg-sky-500', rose: 'bg-rose-500', teal: 'bg-teal-500' };
       document.getElementById('moduleBreakdown').innerHTML = Object.entries(MODULE_CONFIG).map(([key, cfg]) => {
         const count = (state.data[key] || []).length;
         const pct = Math.round((count / total) * 100);
@@ -932,6 +919,7 @@
 
       const headers = {
         rfa: ['Reference No.', 'Package', 'Discipline', 'Title / Subject', 'Revisions', 'Approving Party', 'Submitted', 'Status', 'Actions'],
+        rfma: ['Reference No.', 'Package', 'Discipline', 'Material Submittal Title', 'Revisions', 'Approving Party', 'Submitted', 'Status', 'Actions'],
         rfi: ['Reference No.', 'Package', 'Discipline', 'Subject / Question', 'Priority', 'Approving Party', 'Date Raised', 'Status', 'Actions'],
         material: ['Reference No.', 'Package', 'Discipline', 'Material / Item', 'Qty', 'Party / Approver Name', 'Date Needed', 'Status', 'Actions'],
         transmittal: ['Reference No.', 'Package', 'Discipline', 'Subject', 'Party', 'Signed', 'Date Sent', 'Status', 'Actions']
@@ -946,30 +934,29 @@
       tbody.innerHTML = rows.map(r => {
         const refNo = buildRefNo(mod, r.pkg, r.discipline, r.seqNo, r.revisionCount);
         const isLocked = mod === 'material' && !!r.approvedLocked;
-        const isPdfMod = ['rfa', 'rfi', 'material'].includes(mod);
+        const showViewBtn = mod !== 'material';
+        const showPdfBtn = ['rfa', 'rfma', 'rfi'].includes(mod);
 
-        const viewBtn = `<button onclick="openViewModal('${mod}', '${r.id}')" class="px-2 py-1 rounded bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 font-semibold text-[10px]" title="View details & files"><i class="fa-solid fa-eye mr-0.5"></i> View</button>`;
-        const pdfQuickBtn = isPdfMod
-          ? `<button onclick="openViewModal('${mod}', '${r.id}', true)" class="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold text-[10px]" title="View / Add PDF"><i class="fa-solid fa-file-pdf mr-0.5"></i> PDF</button>`
-          : '';
+        const viewBtn = showViewBtn ? `<button onclick="openViewModal('${mod}', '${r.id}')" class="px-2 py-1 rounded bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 font-semibold text-[10px]" title="View details & files"><i class="fa-solid fa-eye mr-0.5"></i> View</button>` : '';
+        const pdfQuickBtn = showPdfBtn ? `<button onclick="openViewModal('${mod}', '${r.id}', true)" class="px-2 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-semibold text-[10px]" title="View / Add PDF"><i class="fa-solid fa-file-pdf mr-0.5"></i> PDF</button>` : '';
 
         const actions = isLocked
-          ? `<div class="flex items-center gap-1 whitespace-nowrap">${viewBtn}${pdfQuickBtn}<span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-lock text-[9px]"></i> Locked</span></div>`
+          ? `<div class="flex items-center gap-1 whitespace-nowrap"><span class="badge bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-lock text-[9px]"></i> Locked</span></div>`
           : `<div class="flex items-center gap-1 whitespace-nowrap">
               ${viewBtn}
               ${pdfQuickBtn}
-              ${mod === 'rfa' ? `<button onclick="incrementRev('${r.id}')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 font-semibold text-[10px]" title="Add next revision letter">+Rev</button>` : ''}
+              ${(mod === 'rfa' || mod === 'rfma') ? `<button onclick="incrementRev('${mod}', '${r.id}')" class="px-2 py-1 rounded bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 font-semibold text-[10px]" title="Add next revision letter">+Rev</button>` : ''}
               ${mod === 'material' ? `<button onclick="openApproveModal('${r.id}')" class="px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-[10px]" title="Approve & Lock"><i class="fa-solid fa-check mr-0.5"></i> Approve</button>` : ''}
               <button onclick="openEditModal('${mod}', '${r.id}')" class="p-1.5 rounded hover:bg-slate-100 text-slate-500 hover:text-slate-900" title="Edit"><i class="fa-solid fa-pen"></i></button>
               <button onclick="deleteRecord('${mod}', '${r.id}')" class="p-1.5 rounded hover:bg-rose-50 text-slate-400 hover:text-rose-600" title="Delete"><i class="fa-solid fa-trash"></i></button>
             </div>`;
 
-        if (mod === 'rfa') {
+        if (mod === 'rfa' || mod === 'rfma') {
           return `<tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-mono text-[11px] font-bold text-slate-900 whitespace-nowrap">${escapeHtml(refNo)}</td>
             <td class="px-4 py-3">${pkgBadge(r.pkg)}</td>
             <td class="px-4 py-3">${discBadge(r.discipline)}</td>
-            <td class="px-4 py-3"><div class="font-medium text-slate-800">${escapeHtml(r.title)}</div>${r.remarks ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(r.remarks)}</div>` : ''}</td>
+            <td class="px-4 py-3"><div class="font-medium text-slate-800">${escapeHtml(r.title)}</div><div class="text-[11px] text-slate-400 mt-0.5">${r.supplier ? escapeHtml(r.supplier) + ' • ' : ''}${escapeHtml(r.remarks || '')}</div></td>
             <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${r.revisionCount} rev${r.revisionCount == 1 ? '' : 's'}</td>
             <td class="px-4 py-3 font-medium text-slate-700 whitespace-nowrap">${escapeHtml(r.party || '—')}</td>
             <td class="px-4 py-3 whitespace-nowrap text-slate-600">${escapeHtml(r.dateSubmitted || '—')}</td>
@@ -1046,9 +1033,11 @@
         ['Status', rec.status],
         ['Party', rec.party || '—']
       ];
-      if (mod === 'rfa') metaRows.push(['Revisions Made', `${rec.revisionCount} (${refNo})`], ['Date Submitted', rec.dateSubmitted || '—'], ['Date Returned', rec.dateReturned || '—'], ['Title', rec.title]);
+      if (mod === 'rfa' || mod === 'rfma') {
+        metaRows.push(['Revisions Made', `${rec.revisionCount} (${refNo})`], ['Date Submitted', rec.dateSubmitted || '—'], ['Date Returned', rec.dateReturned || '—'], ['Title', rec.title]);
+        if (rec.supplier) metaRows.push(['Supplier / Brand', rec.supplier]);
+      }
       if (mod === 'rfi') metaRows.push(['Priority', rec.priority], ['Date Raised', rec.dateRaised || '—'], ['Date Answered', rec.dateAnswered || '—'], ['Subject', rec.subject]);
-      if (mod === 'material') metaRows.push(['Quantity', rec.qty], ['Supplier', rec.supplier || '—'], ['Date Requested', rec.dateRequested || '—'], ['Date Needed', rec.dateNeeded || '—'], ['Approver Name', rec.approverName || 'Pending'], ['Material / Item', rec.item]);
       if (mod === 'transmittal') metaRows.push(['Signed', rec.signed || 'No'], ['Purpose', rec.purpose], ['Date Sent', rec.dateSent || '—'], ['Subject', rec.subject]);
       if (rec.remarks) metaRows.push(['Remarks', rec.remarks]);
 
@@ -1057,7 +1046,7 @@
       `).join('');
 
       const fileInput = document.getElementById('viewFileInput');
-      fileInput.accept = cfg.accept;
+      fileInput.accept = cfg.accept || '';
       document.getElementById('viewAddFileLabel').textContent = mod === 'transmittal' ? 'Add Doc / Picture' : 'Add PDF';
       document.getElementById('viewFilePreview').innerHTML = '';
 
@@ -1117,7 +1106,7 @@
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       for (const file of files) {
-        if (['rfa', 'rfi', 'material'].includes(mod) && !file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+        if (['rfa', 'rfma', 'rfi'].includes(mod) && !file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
           showToast(`Skipped "${file.name}" — PDF only for ${MODULE_CONFIG[mod].short}`);
           continue;
         }
@@ -1166,14 +1155,14 @@
       showToast(`Status updated to ${newStatus}`);
     }
 
-    function incrementRev(id) {
-      const rec = (state.data.rfa || []).find(r => r.id === id);
+    function incrementRev(mod, id) {
+      const rec = (state.data[mod] || []).find(r => r.id === id);
       if (!rec) return;
       rec.revisionCount = (parseInt(rec.revisionCount, 10) || 0) + 1;
       saveData();
-      pushRecordToSheet('rfa', rec);
-      renderModuleTable('rfa');
-      showToast(`Updated to ${buildRefNo('rfa', rec.pkg, rec.discipline, rec.seqNo, rec.revisionCount)}`);
+      pushRecordToSheet(mod, rec);
+      renderModuleTable(mod);
+      showToast(`Updated to ${buildRefNo(mod, rec.pkg, rec.discipline, rec.seqNo, rec.revisionCount)}`);
     }
     async function deleteRecord(mod, id) {
       if (!confirm('Delete this record?')) return;
@@ -1206,6 +1195,12 @@
 
     function configureFileInputForModule(mod) {
       const cfg = MODULE_CONFIG[mod];
+      const section = document.getElementById('formFileSection');
+      if (!cfg.supportsFiles) {
+        section.classList.add('hidden');
+        return;
+      }
+      section.classList.remove('hidden');
       document.getElementById('formFileLabel').innerHTML = `<i class="fa-solid fa-paperclip text-amber-600"></i> ${escapeHtml(cfg.fileLabel)}`;
       document.getElementById('formFileHint').textContent = cfg.fileHint;
       document.getElementById('formFileInput').accept = cfg.accept;
@@ -1228,7 +1223,7 @@
       const mod = document.getElementById('formModule').value;
       const picked = Array.from(e.target.files || []);
       for (const file of picked) {
-        if (['rfa', 'rfi', 'material'].includes(mod) && !file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+        if (['rfa', 'rfma', 'rfi'].includes(mod) && !file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
           showToast(`"${file.name}" is not a PDF — skipped`);
           continue;
         }
@@ -1313,8 +1308,10 @@
       if (mod === 'material') { record.approvedLocked = false; record.approverName = ''; }
       record.refNo = buildRefNo(mod, pkg, discipline, record.seqNo, record.revisionCount);
 
-      for (const file of state.stagedFiles) {
-        await saveAttachmentToIDB(record.id, file);
+      if (MODULE_CONFIG[mod].supportsFiles) {
+        for (const file of state.stagedFiles) {
+          await saveAttachmentToIDB(record.id, file);
+        }
       }
       state.stagedFiles = [];
 
@@ -1334,11 +1331,9 @@
     });
 
     async function syncFromSheet() {
-      if (state.mode !== 'live') { openAccessGate(); return; }
+      if (state.mode !== 'live') return;
       const apiUrl = getApiUrl();
       const passcode = sessionStorage.getItem(PASSCODE_KEY) || '';
-      const btn = document.getElementById('syncBtn');
-      btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Syncing...`;
       try {
         const res = await fetch(`${apiUrl}${apiUrl.includes('?') ? '&' : '?'}action=getAll&passcode=${encodeURIComponent(passcode)}`);
         const json = await res.json();
@@ -1347,12 +1342,8 @@
         saveData();
         if (state.activeTab === 'dashboard') renderDashboard(); else renderModuleTable(state.activeTab);
         updateSyncStatus(true, 'Synced with Google Sheet');
-        showToast('Synced latest records from Google Sheet');
       } catch (err) {
         updateSyncStatus(false, 'Sync failed (local)');
-        showToast('Could not reach Apps Script URL');
-      } finally {
-        btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> Sync Now`;
       }
     }
     async function pushRecordToSheet(mod, record) {
@@ -1364,45 +1355,6 @@
         updateSyncStatus(true, 'Synced with Google Sheet');
       } catch (err) {}
     }
-
-    function openSheetModal() {
-      const url = localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_URL;
-      document.getElementById('sheetUrlInput').value = url;
-      document.getElementById('apiUrlInput').value = getApiUrl();
-      document.getElementById('openSheetLink').href = url;
-      document.getElementById('sheetModal').classList.remove('hidden');
-    }
-    function closeSheetModal() { document.getElementById('sheetModal').classList.add('hidden'); }
-    function saveSheetSettings() {
-      const url = document.getElementById('sheetUrlInput').value.trim();
-      const apiUrl = document.getElementById('apiUrlInput').value.trim();
-      if (url) { localStorage.setItem(SHEET_URL_KEY, url); document.getElementById('openSheetLink').href = url; }
-      if (apiUrl) localStorage.setItem(API_URL_KEY, apiUrl);
-      applyModeUI(); showToast('Settings saved');
-      if (state.mode === 'live') syncFromSheet();
-    }
-
-    function buildCSV(records) {
-      const headers = ['Module', 'ReferenceNo', 'Package', 'Discipline', 'DocSeq', 'RevCount', 'Description', 'Party', 'ApproverName', 'Locked', 'Signed', 'Supplier', 'Qty/Priority/Purpose', 'Date1', 'Date2', 'Status', 'Remarks'];
-      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [headers.join(',')];
-      records.forEach(r => {
-        const m = r._module || state.activeTab;
-        lines.push([MODULE_CONFIG[m].short, buildRefNo(m, r.pkg, r.discipline, r.seqNo, r.revisionCount), r.pkg, r.discipline, r.seqNo, r.revisionCount ?? '', r.title || r.subject || r.item || '', r.party || '', r.approverName || '', r.approvedLocked ? 'Yes' : 'No', r.signed || '', r.supplier || '', r.qty || r.priority || r.purpose || '', r.dateSubmitted || r.dateRaised || r.dateSent || r.dateRequested || '', r.dateReturned || r.dateAnswered || r.dateNeeded || '', r.status, r.remarks].map(esc).join(','));
-      });
-      return lines.join('\n');
-    }
-    function downloadCSV(filename, content) {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8;' })); a.download = filename; a.click();
-    }
-    function exportCurrentCSV() {
-      if (state.activeTab === 'dashboard') { exportAllCSV(); return; }
-      const mod = state.activeTab;
-      downloadCSV(`ProjectNorthstar_${mod}.csv`, buildCSV((state.data[mod] || []).map(r => ({ ...r, _module: mod }))));
-      showToast(`Exported ${mod.toUpperCase()} CSV`);
-    }
-    function exportAllCSV() { downloadCSV('ProjectNorthstar_All_Submittals.csv', buildCSV(getAllRecords())); showToast('Downloaded All Records CSV'); }
-    function copyAllCSV() { navigator.clipboard.writeText(buildCSV(getAllRecords())).then(() => showToast('Copied CSV! Paste into A1 of your Google Sheet.')); }
 
     function openSettingsModal() {
       document.getElementById('projectTitleInput').value = localStorage.getItem(TITLE_KEY) || DEFAULT_TITLE;
